@@ -133,7 +133,7 @@ Type `quit` to exit.
 
 ## 👤 Author
 
-Tazi Aymane \n
+Tazi Aymane 
 Machine Learning Student / AI Enthusiast
 
 ------------------------------------------------------------------------
