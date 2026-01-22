@@ -78,7 +78,7 @@ Confusion Matrix
 1.  Clone the repository:
 
 ``` bash
-git clone https://github.com/your-username/spam-email-detector.git
+git clone https://github.com/TaziAymane/spam-email-detector.git
 cd spam-email-detector
 ```
 
@@ -133,7 +133,7 @@ Type `quit` to exit.
 
 ## 👤 Author
 
-Your Name\
+Tazi Aymane
 Machine Learning Student / AI Enthusiast
 
 ------------------------------------------------------------------------
