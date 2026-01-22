@@ -133,11 +133,7 @@ Type `quit` to exit.
 
 ## 👤 Author
 
-Tazi Aymane
+Tazi Aymane \n
 Machine Learning Student / AI Enthusiast
 
 ------------------------------------------------------------------------
-
-## 📜 License
-
-This project is licensed under the MIT License.
