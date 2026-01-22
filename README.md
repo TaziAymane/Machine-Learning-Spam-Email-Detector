@@ -78,7 +78,7 @@ Confusion Matrix
 1.  Clone the repository:
 
 ``` bash
-git clone https://github.com/TaziAymane/spam-email-detector.git
+git clone https://github.com/TaziAymane/Machine-Learning-Spam-Email-Detector
 cd spam-email-detector
 ```
 
