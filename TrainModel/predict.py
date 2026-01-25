@@ -21,6 +21,7 @@ print("Exists?  =", os.path.exists(MODEL_PATH))
 vectorizer = joblib.load(VEC_PATH)
 model = joblib.load(MODEL_PATH)
 
+
 while True:
     text = input('\nPaste email/text (or type "quit"): ').strip()
     if text.lower() == "quit":

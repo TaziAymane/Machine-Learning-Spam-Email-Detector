@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spam Email Detector</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .container {
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 24px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    .subtitle { margin: 0 0 16px; color: #94a3b8; }
+
+    textarea {
+      width: 100%;
+      height: 220px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #e2e8f0;
+      font-size: 15px;
+      outline: none;
+      resize: vertical;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    button {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      background: #3b82f6;
+      color: white;
+    }
+    button.secondary { background: #334155; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .result {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0b1220;
+    }
+    .hidden { display: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: .5px;
+    }
+    .badge.spam { background: #ef4444; }
+    .badge.ham  { background: #22c55e; }
+
+    .prob { color: #cbd5e1; margin-top: 6px; }
+    .error {
+      margin-top: 12px;
+      color: #fecaca;
+      background: rgba(239,68,68,.12);
+      border: 1px solid rgba(239,68,68,.25);
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: none;
+    }
+    .footer {
+      margin-top: 18px;
+      color: #64748b;
+      font-size: 13px;
+    }
+    code { color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>📧 Spam Email Detector</h1>
+    <p class="subtitle">Paste an email/message and get a <b>SPAM</b> or <b>HAM</b> prediction.</p>
+
+    <textarea id="text" placeholder="Paste email text here..."></textarea>
+
+    <div class="row">
+      <button id="btnPredict">Predict</button>
+      <button id="btnClear" class="secondary">Clear</button>
+    </div>
+
+    <div id="errorBox" class="error"></div>
+
+    <section id="result" class="result hidden">
+      <div id="label" class="badge"></div>
+      <div class="prob">Spam probability: <span id="prob"></span></div>
+    </section>
+
+    <p class="footer">
+      API endpoint: <code>POST /predict</code> — Page served by Flask at <code>/</code>
+    </p>
+    <p class="footer">
+      Devlopped By <a href="https://github.com/TaziAymane">Tazi Aymane</a>
+    </p>
+  </main>
+
+  <script>
+    const txt = document.getElementById("text");
+const btnPredict = document.getElementById("btnPredict");
+const btnClear = document.getElementById("btnClear");
+
+const result = document.getElementById("result");
+const labelEl = document.getElementById("label");
+const probEl = document.getElementById("prob");
+const errorBox = document.getElementById("errorBox");
+
+function showError(msg) {
+  errorBox.textContent = msg;
+  errorBox.style.display = "block";
+}
+
+function clearError() {
+  errorBox.textContent = "";
+  errorBox.style.display = "none";
+}
+
+btnClear.addEventListener("click", () => {
+  txt.value = "";
+  result.classList.add("hidden");
+  clearError();
+});
+
+btnPredict.addEventListener("click", async () => {
+  clearError();
+
+  const text = txt.value.trim();
+  if (!text) {
+    showError("Please paste some text first.");
+    return;
+  }
+
+  btnPredict.disabled = true;
+  btnPredict.textContent = "Predicting...";
+
+  try {
+    const res = await fetch("/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || "Server error");
+    }
+
+    if (data.spam_probability === undefined || data.label === undefined) {
+      throw new Error("Invalid response from server");
+    }
+
+    const prob = Number(data.spam_probability);
+    const label = data.label;
+
+    labelEl.textContent = label;
+    labelEl.className = "badge " + (label === "SPAM" ? "spam" : "ham");
+    probEl.textContent = prob.toFixed(3);
+
+    result.classList.remove("hidden");
+  } catch (err) {
+    showError(err.message);
+    console.error(err);
+  } finally {
+    btnPredict.disabled = false;
+    btnPredict.textContent = "Predict";
+  }
+});
+
+  </script>
+</body>
+</html>
